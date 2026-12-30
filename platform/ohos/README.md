@@ -67,6 +67,54 @@ signingConfigs locally to reproduce):
 - The cdylib only needs `libc.so` at runtime (verify with the NDK's
   `llvm-readelf -d`), so no extra packaging is required.
 
+## Local signing (2026-12-31, verified on Huawei emulator)
+
+Full local signing chain using ONLY the OpenHarmony SDK built-in CA
+(`/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/lib/`)
+— no AGC/Huawei material needed. Pipeline (script kept locally, not committed;
+it references keystore passwords):
+
+1. `keytool -exportcert` the 3 certs from `OpenHarmony.p12`
+   (storepass `123456`): Application Release leaf / Application CA / Root CA.
+2. Build a profile JSON from `UnsgnedDebugProfileTemplate.json` (bundled
+   template is EXPIRED — regenerate `validity`), filling the leaf cert,
+   bundle-name, and emulator UDID (`hdc shell bm get -u`).
+3. `sign-profile -mode localSign` with keyAlias
+   `openharmony application profile debug`, profileCertFile
+   `OpenHarmonyProfileDebug.pem`.
+4. `generate-app-cert` to issue a fresh leaf signed by the SDK
+   "Application CA" (`outForm certChain` with root/sub CA files). Do NOT use
+   the bundled "Application Release" cert as appCertFile — it is self-signed
+   and fails chain verification.
+5. `sign-app -mode localSign` with the freshly issued keypair + cert chain.
+
+Three reproducibility gotchas, each cost real debugging time:
+
+- **JDK 25 vs legacy PBE**: hap-sign-tool under the DevEco-bundled JDK 25
+  cannot decrypt private keys in the 2021-era `OpenHarmony.p12`
+  (`11014007 Key alias password error / Given final block not properly
+  padded`), even though the storepass is correct. Fix: `keytool
+  -importkeystore` the needed aliases into a fresh PKCS12 keystore (modern
+  encryption), then point `-keystoreFile` at that.
+- **base64url `development-certificate`**: `sign-app` decodes the profile's
+  `development-certificate` field with a URL-safe base64 decoder. The
+  template's PEM (`-----BEGIN ...` headers → `Illegal base64 character 20`)
+  and standard base64 (`+` chars → `Illegal base64 character 2b`) both fail.
+  Fix: store `base64url(DER)` of the app leaf cert, no PEM armor.
+  (`sign-profile`/`verify-profile` accept PEM fine — only `sign-app` cares.)
+- **Diagnosis trick**: `Illegal base64 character N` — N is the offending byte
+  (0x20=space, 0x2b=`+`). Run variants with `-profileFile` omitted to prove
+  the failure is inside profile parsing, not the cert chain or HAP.
+
+Install + verify:
+
+```bash
+hdc -t 127.0.0.1:5555 install -r entry-default-signed.hap
+hdc -t 127.0.0.1:5555 shell aa start -a EntryAbility -b com.fusion.vault.harmonyos
+# hilog: vault_start(<filesDir>) rc 0
+# /proc/net/unix: <filesDir>/.fusion-vault/{ctrl.sock,agent.sock}
+```
+
 ## Sandbox risk (PLAN.md §6)
 
 Cross-app `SSH_AUTH_SOCK` sharing on OHOS may be blocked by app-sandbox
@@ -76,7 +124,9 @@ fallback is same-sandbox service + registering a GAP per ECOSYSTEM_MAP.md
 
 ## Acceptance checklist
 
-Emulator (2026-12-31, see above): install + daemon auto-start verified.
+Emulator (2026-12-31, see above): install + daemon auto-start verified with
+locally-signed HAP (own bundle `com.fusion.vault.harmonyos`, SDK built-in CA
+chain — no AGC material).
 
 Real device (pending):
 
