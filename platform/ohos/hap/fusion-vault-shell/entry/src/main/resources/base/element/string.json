@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "fusion-vault HarmonyOS carrier"
+    },
+    {
+      "name": "ability_desc",
+      "value": "fusion-vault lifecycle control"
+    },
+    {
+      "name": "ability_label",
+      "value": "fusion-vault"
+    }
+  ]
+}

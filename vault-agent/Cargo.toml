@@ -1,0 +1,18 @@
+[package]
+name = "vault-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+vault-core = { path = "../vault-core" }
+vault-store = { path = "../vault-store" }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+base64 = { workspace = true }
+rsa = { workspace = true }
+p256 = { workspace = true }

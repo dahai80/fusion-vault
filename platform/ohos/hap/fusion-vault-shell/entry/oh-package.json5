@@ -1,0 +1,11 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "fusion-vault carrier shell entry module",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "libvault_spawn.so": "file:./src/main/cpp/types/libvault_spawn"
+  }
+}

@@ -1,0 +1,15 @@
+/target
+Cargo.lock.orig
+*.vault.bin
+*.vault.bin.bak-*
+.vault-test/
+evals/results/
+.DS_Store
+.cargo/target/
+oh_modules/
+.hvigor/
+.cxx/
+**/entry/build/
+**/oh-package-lock.json5
+*.har
+platform/ohos/hap/fusion-vault-shell/entry/libs/arm64-v8a/libvault_daemon.so

@@ -1,0 +1,10 @@
+[package]
+name = "vault-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+vault-core = { path = "../vault-core" }
+libc = { workspace = true }
+tracing = { workspace = true }

@@ -1,0 +1,17 @@
+[package]
+name = "vault-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "vault_daemon"
+crate-type = ["cdylib"]
+
+[dependencies]
+vault-cli = { path = "../../../vault-cli" }
+vault-store = { path = "../../../vault-store" }
+vault-agent = { path = "../../../vault-agent" }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

@@ -1,0 +1,23 @@
+[package]
+name = "vault-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "vault_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fusion-vault"
+path = "src/main.rs"
+
+[dependencies]
+vault-core = { path = "../vault-core" }
+vault-store = { path = "../vault-store" }
+vault-agent = { path = "../vault-agent" }
+clap = { workspace = true }
+tokio = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

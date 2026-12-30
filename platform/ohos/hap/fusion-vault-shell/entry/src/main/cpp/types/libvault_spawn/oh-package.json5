@@ -1,0 +1,6 @@
+{
+  "name": "libvault_spawn.so",
+  "types": "./index.d.ts",
+  "version": "1.0.0",
+  "description": "Native loader for the fusion-vault daemon cdylib"
+}
