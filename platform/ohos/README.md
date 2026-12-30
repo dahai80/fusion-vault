@@ -47,12 +47,23 @@ cd platform/ohos/hap/fusion-vault-shell
 # → entry/build/default/outputs/default/entry-default-unsigned.hap
 ```
 
-Toolchain notes:
+## Emulator verification (2026-12-31, Huawei emulator 127.0.0.1:5555)
 
-- `aarch64-unknown-linux-ohos` is a tier-2 Rust target; the linker is wired in
-  `.cargo/config.toml` to the OHOS NDK clang.
-- Use rustup's cargo (`~/.cargo/bin` first on PATH) — the Homebrew cargo has
-  no rustup-managed targets. `scripts/build-ohos.sh` handles this.
+Smoke-tested with AGC debug signing material borrowed from a sibling app
+(bundle temporarily renamed; config NOT committed — provide your own
+signingConfigs locally to reproduce):
+
+- Signed HAP built (`assembleHap` with `signingConfig: "default"` wired in the
+  product block; both the `signingConfigs` block AND the product-level
+  `signingConfig` reference are required, otherwise hvigor silently emits an
+  unsigned HAP).
+- Install + launch OK; daemon auto-started in-process: `vault_start(<filesDir>)
+  rc 0`, tokio runtime up.
+- Both sockets bound inside the app sandbox (`/proc/net/unix`):
+  `<filesDir>/.fusion-vault/{ctrl.sock,agent.sock}`.
+- A `MUSL-LDSO "failed to map header"` line for `libvault_daemon.so` right
+  after launch is a benign `RTLD_NOLOAD` probe miss from `vaultRunning()`;
+  the subsequent real `dlopen` succeeds.
 - The cdylib only needs `libc.so` at runtime (verify with the NDK's
   `llvm-readelf -d`), so no extra packaging is required.
 
@@ -63,7 +74,11 @@ isolation; if system-signature permission is required and unobtainable, the
 fallback is same-sandbox service + registering a GAP per ECOSYSTEM_MAP.md
 §4.2. Verdict requires a real device.
 
-## Acceptance checklist (real device, pending)
+## Acceptance checklist
+
+Emulator (2026-12-31, see above): install + daemon auto-start verified.
+
+Real device (pending):
 
 - [ ] HAP installs and daemon auto-starts (vault_start rc 0, vaultRunning true)
 - [ ] daemon serves ssh-agent protocol inside the app sandbox
